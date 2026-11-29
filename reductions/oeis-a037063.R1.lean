@@ -8,12 +8,13 @@ namespace OMA.R_oeis_a037063_R1
 
 open OMA.S_oeis_a037063
 
-/-! For either parity, a prime with exactly `n` fives occurs below `55…5 9` (`n+1` fives). -/
-def H1 : Prop := ∀ n : ℕ, 1 < n → Even n →
-  ∃ q : ℕ, q.Prime ∧ countDigit 5 q = n ∧ q ≤ (10 ^ (n + 1) / 9) * 50 + 9
+/-! H1 produces a short prime; H2 tightens its upper bound to the structural threshold. -/
+def H1 : Prop := ∀ n : ℕ, 1 < n →
+  ∃ q : ℕ, q.Prime ∧ countDigit 5 q = n ∧ q < 10 ^ (n + 2)
 
-def H2 : Prop := ∀ n : ℕ, 1 < n → Odd n →
-  ∃ q : ℕ, q.Prime ∧ countDigit 5 q = n ∧ q ≤ (10 ^ (n + 1) / 9) * 50 + 9
+def H2 : Prop := ∀ n : ℕ, 1 < n →
+  (∃ q : ℕ, q.Prime ∧ countDigit 5 q = n ∧ q < 10 ^ (n + 2)) →
+  ∃ q : ℕ, q.Prime ∧ countDigit 5 q = n ∧ q < (10 ^ (n + 1) / 9) * 50 + 10
 
 lemma cnt_zero : countDigit 5 0 = 0 := by simp [countDigit]
 
@@ -175,8 +176,8 @@ lemma core (n p : ℕ) (hn : 1 < n) (hl : IsLeastPrimeWithDigits 5 n p)
 
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a037063.main := by
   intro h1 h2 n p hn hl
-  rcases Nat.even_or_odd n with he | ho
-  · exact core n p hn hl (h1 n hn he)
-  · exact core n p hn hl (h2 n hn ho)
+  obtain ⟨q, hqp, hqc, hqle⟩ := h2 n hn (h1 n hn)
+  have hqbound : q ≤ (10 ^ (n + 1) / 9) * 50 + 9 := by omega
+  exact core n p hn hl ⟨q, hqp, hqc, hqbound⟩
 
 end OMA.R_oeis_a037063_R1
