@@ -9,7 +9,7 @@ namespace OMA.R_oeis_a037063_R1
 open OMA.S_oeis_a037063
 
 /-! H1 produces a short prime; H2 tightens its upper bound to the structural threshold. -/
-def H1 : Prop := ∀ n : ℕ, 1 < n →
+def H1 : Prop := ∀ n p : ℕ, 1 < n → IsLeastPrimeWithDigits 5 n p →
   ∃ q : ℕ, q.Prime ∧ countDigit 5 q = n ∧ q < 10 ^ (n + 2)
 
 def H2 : Prop := ∀ n : ℕ, 1 < n →
@@ -176,7 +176,7 @@ lemma core (n p : ℕ) (hn : 1 < n) (hl : IsLeastPrimeWithDigits 5 n p)
 
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a037063.main := by
   intro h1 h2 n p hn hl
-  obtain ⟨q, hqp, hqc, hqle⟩ := h2 n hn (h1 n hn)
+  obtain ⟨q, hqp, hqc, hqle⟩ := h2 n hn (h1 n p hn hl)
   have hqbound : q ≤ (10 ^ (n + 1) / 9) * 50 + 9 := by omega
   exact core n p hn hl ⟨q, hqp, hqc, hqbound⟩
 
